@@ -122,9 +122,9 @@ function addVersionInfoToFooter() {
     checkForUpdates().then(result => {
         if (!result) {
             // 如果版本检测失败，显示错误信息
-            const versionElement = createErrorVersionElement();
+            //const versionElement = createErrorVersionElement();
             // 在页脚显示错误元素
-            displayVersionElement(versionElement);
+            //displayVersionElement(versionElement);
             return;
         }
         
@@ -162,8 +162,8 @@ function addVersionInfoToFooter() {
     }).catch(error => {
         console.error('版本检测出错:', error);
         // 创建错误版本信息元素并显示
-        const errorElement = createErrorVersionElement(`错误信息: ${error.message}`);
-        displayVersionElement(errorElement);
+        //const errorElement = createErrorVersionElement(`错误信息: ${error.message}`);
+        //displayVersionElement(errorElement);
     });
 }
 
