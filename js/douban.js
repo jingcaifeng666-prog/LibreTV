@@ -441,7 +441,7 @@ function renderRecommend(tag, pageLimit, pageStart) {
         });
 }
 
-async function fetchDoubanData(url) {
+async function fetchDoubanData(url) { const cacheKey = 'doubanCache:' + url; try { const cached = JSON.parse(localStorage.getItem(cacheKey)); if (cached && Date.now() - cached.t < 3600000) return cached.d; } catch(e) {}
     // 添加超时控制
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
@@ -470,7 +470,7 @@ async function fetchDoubanData(url) {
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
         
-        return await response.json();
+        const result = await response.json(); try { localStorage.setItem(cacheKey, JSON.stringify({t: Date.now(), d: result})); } catch(e) {} return result;
     } catch (err) {
         console.error("豆瓣 API 请求失败（直接代理）：", err);
         
@@ -488,7 +488,7 @@ async function fetchDoubanData(url) {
             
             // 解析原始内容
             if (data && data.contents) {
-                return JSON.parse(data.contents);
+                const result = JSON.parse(data.contents); try { localStorage.setItem(cacheKey, JSON.stringify({t: Date.now(), d: result})); } catch(e) {} return result;
             } else {
                 throw new Error("无法获取有效数据");
             }
@@ -532,14 +532,14 @@ async    function renderDoubanCards(data, container) {
             const originalCoverUrl = item.cover;
             
             // 2. 也准备代理URL作为备选
-            const proxiedCoverUrl = PROXY_URL + encodeURIComponent(originalCoverUrl);
+            const proxiedCoverUrl = PROXY_URL + encodeURIComponent(originalCoverUrl) + authed.replace(PROXY_URL + 'x', '');
             
             // 为不同设备优化卡片布局
             card.innerHTML = `
-                <div class="relative w-full aspect-[2/3] overflow-hidden cursor-pointer" onclick="fillAndSearchWithDouban('${safeTitle}')">
-                    <img src="${originalCoverUrl}" alt="${safeTitle}" 
+                <div class="relative w-full aspect-[2/3] overflow-hidden cursor-pointer bg-[#1a1a1a]" onclick="fillAndSearchWithDouban('${safeTitle}')">
+                    <img src="${proxiedCoverUrl}" alt="${safeTitle}" 
                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                        onerror="this.onerror=null; this.src='${proxiedCoverUrl}'; this.classList.add('object-contain');"
+                        onerror="this.onerror=null; this.src='${originalCoverUrl}'; this.classList.add('object-contain');"
                         loading="lazy" referrerpolicy="no-referrer">
                     <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
                     <div class="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded-sm">
