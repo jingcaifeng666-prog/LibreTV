@@ -250,7 +250,7 @@ export async function onRequest(context) {
     async function fetchContentWithType(targetUrl) {
         const headers = new Headers({
             'User-Agent': getRandomUserAgent(),
-            'Accept': '*/*',
+            'Accept': targetUrl.includes('doubanio.com') ? 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8' : '*/*',
             // 尝试传递一些原始请求的头信息
             'Accept-Language': request.headers.get('Accept-Language') || 'zh-CN,zh;q=0.9,en;q=0.8',
             // 尝试设置 Referer 为目标网站的域名，或者传递原始 Referer
@@ -270,7 +270,7 @@ export async function onRequest(context) {
             }
 
             // 读取响应内容为文本
-            const content = await response.text();
+            const contentType0 = response.headers.get('Content-Type') || ''; const content = contentType0.startsWith('image/') ? await response.arrayBuffer() : await response.text();
             const contentType = response.headers.get('Content-Type') || '';
             logDebug(`请求成功: ${targetUrl}, Content-Type: ${contentType}, 内容长度: ${content.length}`);
             return { content, contentType, responseHeaders: response.headers }; // 同时返回原始响应头
